@@ -19,6 +19,7 @@ const navigation = [
   { href: "/premium-programmes", label: "Programmes" },
   { href: "/case-studies", label: "Portfolio" },
   { href: "/insights", label: "Insights" },
+  { href: "/blog", label: "Blog" },
 ];
 
 export function discoveryHref(campaign?: string) {
