@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+.blog-entry { margin-block: 2rem; padding-block: 1.5rem; border-top: 1px solid #dce5ef; }
+.blog-prose { max-width: 52rem; overflow-wrap: anywhere; }
+.blog-prose h1 { margin-block: 1rem; }
+.blog-prose h2, .blog-prose h3 { margin-block: 1.8rem 0.8rem; }
+.blog-prose p, .blog-prose ul, .blog-prose ol { margin-block: 1rem; }
+.blog-prose a { text-decoration: underline; }
+.blog-prose table { display: block; overflow-x: auto; max-width: 100%; }
+
 :root {
   --ink: #0c1b32;
   --navy: #07172d;
