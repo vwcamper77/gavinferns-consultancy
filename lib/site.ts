@@ -52,7 +52,7 @@ export function getVatNote(value: string | undefined) {
 
 export const vatNote = getVatNote(process.env.SITE_VAT_TREATMENT);
 export const canIndex = process.env.SITE_PUBLIC_INDEXING === "true" && Boolean(vatNote) && process.env.VERCEL_ENV !== "preview";
-export const professionalEmail = process.env.SITE_EMAIL_VERIFIED === "true" ? "gavin@gavinferns.com" : undefined;
+export const professionalEmail = "hello@gavinferns.com";
 
 export const multipliers = [
   { name: "Customers", description: "Reach more of the right customers.", tactics: ["Market research, competitor analysis and segmentation", "Lead generation, funnels and advertising", "Partnerships, referrals, SEO and content marketing"] },
