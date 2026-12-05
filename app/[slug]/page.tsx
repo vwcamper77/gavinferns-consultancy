@@ -105,6 +105,8 @@ function Privacy() {
       <p>We store the contact details and business information you submit to assess fit, arrange a call and, where appropriate, prepare a proposal. We limit access to sales staff. Advertising specialists see campaign totals. We may use Zoho to send replies and any marketing emails you opt into separately.</p>
       <p>You can withdraw marketing consent through the link in a marketing email or by contacting Gavin. We review enquiry records and remove them when they are no longer needed. Contract and accounting records may be kept to meet legal obligations.</p>
     </>}
+    <h2>Business Explained email updates</h2>
+    <p>If you choose to subscribe through the blog, we use your email address to send occasional articles, tools and consulting updates. We also keep when and where you signed up and the consent wording you agreed to. Access is limited to authorised staff. You can unsubscribe using the link in each update or by contacting Gavin. We may retain a minimum record of your withdrawal to respect your choice. The worksheets and guides are available without subscribing.</p>
     <h2>Your rights</h2>
     <p>Depending on the circumstances, you can request access, correction, erasure, restriction or a copy of your data, or object to certain processing. Contact us using the details above. You can also complain to the UK <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office</a>.</p>
   </section>;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { asObject, moneyKinds, parsePence, pipeline, trimmed, uuid, validEmail } from "@/lib/acquisition";
 import { activeCampaign } from "@/lib/campaigns";
-import { acquisitionEnabled } from "@/lib/sales-config";
+import { acquisitionEnabled, salesAvailable } from "@/lib/sales-config";
 import { database, transaction } from "@/lib/sales-db";
 import { recordEvent, updateStage } from "@/lib/sales-leads";
 import { csvCell, validDate } from "@/lib/sales-reports";
@@ -28,9 +28,9 @@ export async function GET(request: Request, { params }: Context) {
 }
 
 export async function POST(request: Request, { params }: Context) {
-  if (!acquisitionEnabled) return reply(404, "Unavailable");
-  if (!sameOrigin(request)) return reply(403, "Invalid origin.");
   const { action } = await params;
+  if (!salesAvailable || (!acquisitionEnabled && action !== "login" && action !== "logout")) return reply(404, "Unavailable");
+  if (!sameOrigin(request)) return reply(403, "Invalid origin.");
   try {
     if (action === "logout") { await endSession(); return reply(200); }
     if (action === "login") {

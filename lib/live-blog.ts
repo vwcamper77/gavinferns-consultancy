@@ -1,13 +1,43 @@
-import {publishedArticles, type BlogArticle} from './blog';
-type RemoteArticle = {slug:string;title:string;seoTitle:string;seoDescription:string;excerpt:string;html:string;canonicalUrl:string;publishedAt:number;tags:string[];categories:string[];images:{url:string;alt:string}[]};
-async function remoteArticles():Promise<RemoteArticle[]> {
- const r=await fetch('https://www.socialmediareminder.com/api/public-articles/gavin-ferns',{cache:'no-store',signal:AbortSignal.timeout(10000)});
- if(r.status===404)return [];
- if(!r.ok)throw new Error('Article service unavailable');
- const data=await r.json();if(data.site!=='gavin-ferns'||!Array.isArray(data.articles))throw new Error('Invalid article service response');
- return data.articles;
+import { blogOrigin, publishedArticles, type BlogArticle } from "./blog";
+import { websiteArticles } from "./business-explained";
+
+type RemoteArticle = {
+  slug: string; title: string; seoTitle: string; seoDescription: string; excerpt: string;
+  html: string; canonicalUrl: string; publishedAt: number; tags: string[]; categories: string[];
+  images: { url: string; alt: string }[];
+};
+
+async function remoteArticles(): Promise<RemoteArticle[]> {
+  try {
+    const response = await fetch("https://www.socialmediareminder.com/api/public-articles/gavin-ferns", {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return [];
+    const feed = await response.json();
+    if (feed.site !== "gavin-ferns" || !Array.isArray(feed.articles)) return [];
+    return feed.articles.filter((article: RemoteArticle) =>
+      typeof article.slug === "string" &&
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug) &&
+      article.canonicalUrl === `${blogOrigin}/blog/${article.slug}` &&
+      Number.isFinite(article.publishedAt)
+    );
+  } catch {
+    return [];
+  }
 }
-export async function liveArticles():Promise<BlogArticle[]> {
- const legacy=publishedArticles(), remote=await remoteArticles();
- return [...remote.filter(a=>!legacy.some(b=>b.slug===a.slug)).map(a=>({...a,description:a.seoDescription||a.excerpt,date:new Date(a.publishedAt).toISOString(),updated:new Date(a.publishedAt).toISOString(),canonical:a.canonicalUrl,smrReleaseFingerprint:''})),...legacy];
+
+export async function liveArticles(): Promise<BlogArticle[]> {
+  const local = [...websiteArticles(), ...publishedArticles()];
+  const knownSlugs = new Set(local.map(article => article.slug));
+  for (const article of await remoteArticles()) {
+    if (knownSlugs.has(article.slug)) continue;
+    knownSlugs.add(article.slug);
+    const date = new Date(article.publishedAt).toISOString();
+    local.push({
+      ...article, date, updated: date, description: article.seoDescription || article.excerpt,
+      canonical: article.canonicalUrl, smrReleaseFingerprint: "",
+    });
+  }
+  return local.sort((a, b) => b.date.localeCompare(a.date));
 }
