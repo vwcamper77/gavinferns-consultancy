@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CopyBooking, SalesForm, SalesLogin, SalesLogout } from "@/components/sales-controls";
 import { pipeline, pipelineLabels, uuid } from "@/lib/acquisition";
 import { campaigns } from "@/lib/campaigns";
-import { acquisitionEnabled } from "@/lib/sales-config";
+import { acquisitionEnabled, blogSignupEnabled, salesAvailable } from "@/lib/sales-config";
 import { database } from "@/lib/sales-db";
 import { attributionReport, campaignReport, reportEvents, validDate } from "@/lib/sales-reports";
 import { session } from "@/lib/sales-security";
@@ -160,9 +160,10 @@ async function Pipeline({ stage, offset }: { stage?: string; offset: number }) {
 }
 
 export default async function SalesPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; stage?: string; lead?: string; offset?: string }> }) {
-  if (!acquisitionEnabled) notFound();
+  if (!salesAvailable) notFound();
   const user = await session();
   if (!user) return <section className="section container reading"><h1>Sales administration</h1><SalesLogin /></section>;
+  if (!acquisitionEnabled && user.role !== "sales") notFound();
   const query = await searchParams;
   const today = date.format(new Date());
   const defaultFrom = today.slice(0, 7) + "-01";
@@ -174,10 +175,15 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   return <div className="section container sales-dashboard">
     <div className="sales-heading"><div><h1>{user.role === "sales" ? "Sales administration" : "Campaign reporting"}</h1><p className="subcopy">{user.email}</p></div><SalesLogout /></div>
     {user.role === "sales" && <>
-      <Pipeline stage={stage} offset={offset} />
-      {lead && <div id="record"><LeadDetail id={lead} today={today} /></div>}
-      <Ledger today={today} />
+      {acquisitionEnabled && <Pipeline stage={stage} offset={offset} />}
+      {blogSignupEnabled && <section className="sales-panel">
+        <h2>Business Explained mailing list</h2>
+        <p>Export subscribers with their source and consent status. Suppress withdrawn contacts in your email platform before sending.</p>
+        <a className="text-link" href="/api/sales/blog-subscribers" download>Export blog subscribers</a>
+      </section>}
+      {acquisitionEnabled && lead && <div id="record"><LeadDetail id={lead} today={today} /></div>}
+      {acquisitionEnabled && <Ledger today={today} />}
     </>}
-    <Reports from={from} to={to} restricted={user.role === "advertising"} />
+    {acquisitionEnabled && <Reports from={from} to={to} restricted={user.role === "advertising"} />}
   </div>;
 }

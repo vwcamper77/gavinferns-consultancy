@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from "no
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { database } from "./sales-db";
-import { acquisitionEnabled } from "./sales-config";
+import { salesAvailable } from "./sales-config";
 
 const derive = promisify(scrypt);
 const sessionHours = 8;
@@ -19,7 +19,7 @@ export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 export async function session() {
-  if (!acquisitionEnabled) return;
+  if (!salesAvailable) return;
   const token = (await cookies()).get(cookieName)?.value;
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return;
   const { rows } = await database().query<SalesUser>(
