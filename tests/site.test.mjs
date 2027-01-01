@@ -35,6 +35,24 @@ test("VAT treatment requires an explicit supported value", () => {
   assert.equal(getVatNote("no-vat"), "No VAT is charged.");
 });
 
+test("security headers lock down framing, transport and third-party loads", async () => {
+  const { contentSecurityPolicy, securityHeaders } = await import("../lib/security-headers.ts");
+  const headers = Object.fromEntries(securityHeaders.map(({ key, value }) => [key, value]));
+  assert.equal(headers["Strict-Transport-Security"], "max-age=63072000; includeSubDomains; preload");
+  assert.equal(headers["X-Content-Type-Options"], "nosniff");
+  assert.equal(headers["X-Frame-Options"], "DENY");
+  assert.equal(headers["Referrer-Policy"], "strict-origin-when-cross-origin");
+  assert.equal(headers["Permissions-Policy"], "camera=(), microphone=(), geolocation=()");
+  assert.match(contentSecurityPolicy, /default-src 'self'/);
+  assert.match(contentSecurityPolicy, /frame-ancestors 'none'/);
+  assert.match(contentSecurityPolicy, /object-src 'none'/);
+  assert.match(contentSecurityPolicy, /base-uri 'self'/);
+  assert.match(contentSecurityPolicy, /form-action 'self'/);
+  assert.match(contentSecurityPolicy, /https:\/\/www\.googletagmanager\.com/);
+  assert.match(contentSecurityPolicy, /https:\/\/connect\.facebook\.net/);
+  assert.doesNotMatch(contentSecurityPolicy, /unsafe-eval/);
+});
+
 test("configured destinations accept HTTPS on exact allowlisted hosts", () => {
   const hosts = ["calendly.com", "calendar.app.google"];
   assert.equal(approvedUrl("https://calendar.app.google/example", hosts), "https://calendar.app.google/example");

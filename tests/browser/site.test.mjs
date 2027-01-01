@@ -15,6 +15,10 @@ test("all core pages and case studies render and the production preview is noind
   const browser = await launch();
   context.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const cspViolations = [];
+  page.on("console", (message) => {
+    if (/content security policy|refused to (load|execute|connect|frame)/i.test(message.text())) cspViolations.push(message.text());
+  });
   await page.goto(baseURL);
   assert.match(await page.locator("h1").innerText(), /Build a more profitable business\.\s*Not just a bigger one\./);
   assert.deepEqual(await page.locator(".offers-grid h3").allTextContents(), offers.map(({ name }) => name));
@@ -53,6 +57,17 @@ test("all core pages and case studies render and the production preview is noind
   assert.equal(sitemap.status(), 200);
   assert.doesNotMatch(await robots.text(), /^Sitemap:/m);
   assert.doesNotMatch(await sitemap.text(), /<loc>/);
+  const home = await page.request.get(baseURL);
+  const headers = home.headers();
+  assert.match(headers["content-security-policy"] ?? "", /default-src 'self'/);
+  assert.equal(headers["strict-transport-security"], "max-age=63072000; includeSubDomains; preload");
+  assert.equal(headers["x-content-type-options"], "nosniff");
+  assert.equal(headers["x-frame-options"], "DENY");
+  assert.equal(headers["referrer-policy"], "strict-origin-when-cross-origin");
+  assert.equal(headers["permissions-policy"], "camera=(), microphone=(), geolocation=()");
+  assert.notEqual(headers["access-control-allow-origin"], "*");
+  assert.equal(headers["x-powered-by"], undefined);
+  assert.deepEqual(cspViolations, []);
 });
 
 test("mobile menu and discovery brief support a private handoff", async (context) => {
