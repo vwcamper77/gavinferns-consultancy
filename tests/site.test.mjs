@@ -47,7 +47,7 @@ test("security headers lock down framing, transport and third-party loads", asyn
   assert.match(contentSecurityPolicy, /frame-ancestors 'none'/);
   assert.match(contentSecurityPolicy, /object-src 'none'/);
   assert.match(contentSecurityPolicy, /base-uri 'self'/);
-  assert.match(contentSecurityPolicy, /form-action 'self'/);
+  assert.match(contentSecurityPolicy, /form-action 'self' https:\/\/calendly\.com https:\/\/calendar\.google\.com https:\/\/calendar\.app\.google/);
   assert.match(contentSecurityPolicy, /https:\/\/www\.googletagmanager\.com/);
   assert.match(contentSecurityPolicy, /https:\/\/connect\.facebook\.net/);
   assert.doesNotMatch(contentSecurityPolicy, /unsafe-eval/);

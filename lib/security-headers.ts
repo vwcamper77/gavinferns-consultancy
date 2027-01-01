@@ -35,6 +35,12 @@ const analyticsFrameHosts = [
   "https://www.facebook.com",
 ];
 
+const bookingFormHosts = [
+  "https://calendly.com",
+  "https://calendar.google.com",
+  "https://calendar.app.google",
+];
+
 export const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${analyticsScriptHosts.join(" ")}`,
@@ -46,7 +52,7 @@ export const contentSecurityPolicy = [
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  `form-action 'self' ${bookingFormHosts.join(" ")}`,
   "frame-ancestors 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
