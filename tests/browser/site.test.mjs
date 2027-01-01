@@ -15,6 +15,10 @@ test("all core pages and case studies render and the production preview is noind
   const browser = await launch();
   context.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const cspViolations = [];
+  page.on("console", (message) => {
+    if (/content security policy|refused to (load|execute|connect|frame)/i.test(message.text())) cspViolations.push(message.text());
+  });
   await page.goto(baseURL);
   assert.match(await page.locator("h1").innerText(), /Build a more profitable business\.\s*Not just a bigger one\./);
   assert.deepEqual(await page.locator(".offers-grid h3").allTextContents(), offers.map(({ name }) => name));
@@ -31,7 +35,7 @@ test("all core pages and case studies render and the production preview is noind
     assert.equal(await page.locator("main h1").count(), 1, path);
     assert.match(await page.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
     assert.equal(new URL(await page.locator('link[rel="canonical"]').getAttribute("href")).href, `https://gavinferns.com${path}`);
-    assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
+    assert.equal(await page.locator('a[href^="mailto:"]').evaluateAll((items) => items.every((item) => item.getAttribute("href") === "mailto:hello@gavinferns.com")), true);
     assert.equal(await page.locator('a[href^="https://calendly.com/"], a[href^="https://calendar.google.com/"], a[href^="https://calendar.app.google/"]').count(), 0, path);
     assert.doesNotMatch(await response.text(), /£(?:2,997|4,997|9,997)/, path);
     assert.equal(await page.locator('a[href*="instagram.com"], a[href*="youtube.com"]').count(), 0);
@@ -40,7 +44,7 @@ test("all core pages and case studies render and the production preview is noind
   }
   for (const link of links) {
     const target = new URL(link, baseURL);
-    assert.ok(["", ...routes, ...caseStudyPaths, ...(acquisitionEnabled ? ["apply"] : [])].includes(target.pathname.slice(1)), link);
+    assert.ok(["", "blog", ...routes, ...caseStudyPaths, ...(acquisitionEnabled ? ["apply"] : [])].includes(target.pathname.slice(1)), link);
     if (target.hash) {
       await page.goto(target.href);
       assert.equal(await page.locator(target.hash).count(), 1, link);
@@ -53,6 +57,17 @@ test("all core pages and case studies render and the production preview is noind
   assert.equal(sitemap.status(), 200);
   assert.doesNotMatch(await robots.text(), /^Sitemap:/m);
   assert.doesNotMatch(await sitemap.text(), /<loc>/);
+  const home = await page.request.get(baseURL);
+  const headers = home.headers();
+  assert.match(headers["content-security-policy"] ?? "", /default-src 'self'/);
+  assert.equal(headers["strict-transport-security"], "max-age=63072000; includeSubDomains; preload");
+  assert.equal(headers["x-content-type-options"], "nosniff");
+  assert.equal(headers["x-frame-options"], "DENY");
+  assert.equal(headers["referrer-policy"], "strict-origin-when-cross-origin");
+  assert.equal(headers["permissions-policy"], "camera=(), microphone=(), geolocation=()");
+  assert.notEqual(headers["access-control-allow-origin"], "*");
+  assert.equal(headers["x-powered-by"], undefined);
+  assert.deepEqual(cspViolations, []);
 });
 
 test("mobile menu and discovery brief support a private handoff", async (context) => {

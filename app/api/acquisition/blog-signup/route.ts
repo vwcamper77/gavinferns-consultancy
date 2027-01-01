@@ -19,9 +19,11 @@ export async function POST(request: Request) {
   const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
   const source = typeof input.source === "string" ? input.source : "";
   const placement = input.placement;
+  const website = typeof input.website === "string" ? input.website.trim() : input.website;
   if (input.consent !== true || email.length > 254 || !validEmail.test(email) ||
       (source !== "blog" && !getBrief(source)) ||
-      (placement !== "inline" && placement !== "exit") || (source === "blog" && placement === "exit")) {
+      (placement !== "inline" && placement !== "exit") || (source === "blog" && placement === "exit") ||
+      website) {
     return new Response(null, { status: 400 });
   }
 

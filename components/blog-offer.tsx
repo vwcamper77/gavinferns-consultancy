@@ -32,6 +32,7 @@ function OfferLinks({ offer, placement }: { offer: Props; placement: "inline" | 
           consent: fields.get("consent") === "on",
           source: offer.source,
           placement,
+          website: fields.get("website"),
         }),
       });
       setState(response.ok ? "saved" : "error");
@@ -47,6 +48,9 @@ function OfferLinks({ offer, placement }: { offer: Props; placement: "inline" | 
         <label>Email address
           <input type="email" name="email" autoComplete="email" maxLength={254} required />
         </label>
+        <div hidden>
+          <label>Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
+        </div>
         <label className="blog-consent" htmlFor={consent}>
           <input type="checkbox" id={consent} name="consent" required />
           <span>{blogConsentText}</span>
